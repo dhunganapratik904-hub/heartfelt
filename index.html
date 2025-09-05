@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Fun Games 🎮</title>
+<style>
+body {margin:0; padding:0; font-family:'Poppins',sans-serif; background:linear-gradient(135deg,#ff9a9e,#fad0c4); min-height:100vh; display:flex; flex-direction:column; align-items:center;}
+h1 {color:#fff; text-align:center; margin:10px 0;}
+#menu {width:90%; max-width:400px; text-align:center; margin-top:15px;}
+select {width:100%; padding:12px; font-size:18px; border-radius:10px; border:none; margin-bottom:20px;}
+.game {width:90%; max-width:400px; text-align:center; margin-bottom:20px;}
+.hidden {display:none;}
+#welcomeModal {position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); display:flex; justify-content:center; align-items:center; z-index:9999; opacity:0; pointer-events:none; transition:0.5s;}
+#welcomeModal.show {opacity:1; pointer-events:auto;}
+#welcomeContent {background:#fff; padding:30px; border-radius:20px; text-align:center; color:#ff4081; font-size:24px; font-weight:bold; animation: pop 0.6s ease;}
+@keyframes pop {0%{transform:scale(0.5);} 100%{transform:scale(1);}}
+.wheel-container {position: relative; width:250px; height:250px; margin: 20px auto;}
+.wheel {width:100%; height:100%; border-radius:50%; border:8px solid white; overflow:hidden; transition: transform 4s cubic-bezier(0.33,1,0.68,1);}
+.wheel div {position:absolute; width:50%; height:50%; display:flex; justify-content:center; align-items:center; color:#fff; font-size:14px; text-align:center; transform-origin:100% 100%;}
+.indicator {width:0; height:0; border-left:15px solid transparent; border-right:15px solid transparent; border-bottom:25px solid #fff; position:absolute; top:-25px; left:calc(50% - 15px); z-index:10;}
+input[type=range] { width:100%; margin:10px 0 20px 0; }
+input[type=number] { width:60%; padding:8px; margin:10px 0; font-size:16px; border-radius:8px; border:2px solid #ff4081; }
+button { width:90%; padding:12px; margin:10px 0; font-size:18px; border:none; border-radius:10px; background:#ff4081; color:#fff; cursor:pointer; transition:0.3s; }
+button:hover { background:#e91e63; }
+.balloons {position:relative; height:400px; overflow:hidden; background: rgba(0,0,0,0.05); margin:10px 0; border-radius:15px;}
+.balloon {position:absolute; width:50px; height:70px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; display:flex; justify-content:center; align-items:center; color:white; font-size:20px; cursor:pointer; user-select:none; animation: floatUp linear forwards;}
+@keyframes floatUp { from { transform: translateY(100%);} to {transform: translateY(-100px);} }
+.pop {animation: popAnim 0.4s forwards;}
+@keyframes popAnim { 0%{transform:scale(1);} 50%{transform:scale(1.5);} 100%{transform:scale(0);} }
+.correctAnim {animation: correctFlash 0.5s; }
+@keyframes correctFlash {0%{background-color:lime;} 100%{background-color:transparent;} }
+.reactionBox {width:80px; height:80px; margin:20px auto; cursor:pointer; border-radius:15px;}
+</style>
+</head>
+<body>
+<h1>Ultimate Fun Games 🎮</h1>
+<div id="menu">
+<select id="gameSelect">
+<option value="">Select a game...</option>
+<option value="wheelGame">🎡 Spin the Wheel</option>
+<option value="rateGame">💖 Rate Yourself</option>
+<option value="studyGame">🧠 Math Challenge</option>
+<option value="balloonGame">🎈 Balloon Pop Frenzy</option>
+<option value="reactionGame">⚡ Reaction Challenge</option>
+</select>
+</div>
+
+<div id="welcomeModal"><div id="welcomeContent">🌸 Welcome Dikshya! 🌸<br>Get ready for some fun games! 🎮<br><br><button onclick="closeWelcome()">Start Playing</button></div></div>
+
+<!-- Audio -->
+<audio id="popSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="spinSound" src="https://www.soundjay.com/misc/sounds/spin-1.mp3"></audio>
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-09.mp3"></audio>
+
+<!-- Spin Wheel -->
+<div id="wheelGame" class="game hidden">
+<div class="wheel-container">
+<div class="indicator"></div>
+<div class="wheel" id="wheel">
+<div style="background:#f44336; transform: rotate(0deg);">Amazing!</div>
+<div style="background:#9c27b0; transform: rotate(45deg);">So Sweet!</div>
+<div style="background:#3f51b5; transform: rotate(90deg);">You Shine!</div>
+<div style="background:#009688; transform: rotate(135deg);">Beautiful!</div>
+<div style="background:#4caf50; transform: rotate(180deg);">You’re My Star!</div>
+<div style="background:#ffc107; transform: rotate(225deg);">Cutest!</div>
+<div style="background:#ff5722; transform: rotate(270deg);">Lovely!</div>
+<div style="background:#795548; transform: rotate(315deg);">Heart of Gold!</div>
+</div></div>
+<button id="spinButton">🎡 Spin</button>
+<div id="wheelResult"></div>
+</div>
+
+<!-- Rate Yourself -->
+<div id="rateGame" class="game hidden">
+<h2>Rate Yourself 💖</h2>
+<div>1. How kind is Dikshya?</div>
+<input type="range" min="1" max="10" value="5" id="q1">
+<div>2. How amazing is Dikshya?</div>
+<input type="range" min="1" max="10" value="5" id="q2">
+<div>3. How cute is Dikshya?</div>
+<input type="range" min="1" max="10" value="5" id="q3">
+<div>4. How fun is it to be with Dikshya?</div>
+<input type="range" min="1" max="10" value="5" id="q4">
+<button id="rateSubmit">Submit 💌</button>
+<div id="rateResult"></div>
+</div>
+
+<!-- Math Challenge -->
+<div id="studyGame" class="game hidden">
+<h2>Math Challenge 🧠</h2>
+<div id="mathQuestion"></div>
+<input type="number" id="mathAnswer" placeholder="Your Answer">
+<button id="checkMath">Submit</button>
+<div id="mathResult"></div>
+</div>
+
+<!-- Balloon Pop Frenzy -->
+<div id="balloonGame" class="game hidden">
+<h2>🎈 Balloon Pop Frenzy 🎈</h2>
+<div class="balloons" id="balloonArea"></div>
+<div>Score: <span id="balloonScore">0</span></div>
+</div>
+
+<!-- Reaction Challenge -->
+<div id="reactionGame" class="game hidden">
+<h2>⚡ Reaction Challenge ⚡</h2>
+<div>Tap the box as fast as you can, Dikshya!</div>
+<div id="reactionBox" class="reactionBox"></div>
+<div id="reactionResult"></div>
+</div>
+
+<script>
+// General
+const herName="Dikshya";
+function closeWelcome(){document.getElementById('welcomeModal').classList.remove('show');}
+window.onload=()=>{document.getElementById('welcomeModal').classList.add('show');}
+const gameSelect=document.getElementById('gameSelect');
+gameSelect.addEventListener('change',()=>{document.querySelectorAll('.game').forEach(g=>g.classList.add('hidden')); const val=gameSelect.value; if(val)document.getElementById(val).classList.remove('hidden');});
+
+// Audio
+const popSound=document.getElementById('popSound');
+const spinSound=document.getElementById('spinSound');
+const clickSound=document.getElementById('clickSound');
+
+// Spin Wheel
+const wheel=document.getElementById('wheel'); const wheelResult=document.getElementById('wheelResult'); const spinButton=document.getElementById('spinButton');
+const compliments=[`You’re Amazing, ${herName}!`,`So Sweet, ${herName}!`,`You Shine Bright, ${herName}!`,`Beautiful Soul, ${herName}!`,`${herName}, You’re My Star!`,`Cutest Ever, ${herName}!`,`Lovely Smile, ${herName}!`,`Heart of Gold, ${herName}!`];
+let spinning=false;
+spinButton.addEventListener('click',()=>{
+if(spinning) return;
+spinning=true;
+spinSound.play();
+const randomDegree=3600+Math.floor(Math.random()*360);
+wheel.style.transform=`rotate(${randomDegree}deg)`;
+setTimeout(()=>{
+const finalDeg=randomDegree%360;
+const index=Math.floor(finalDeg/45);
+wheelResult.textContent=compliments[(7-index+8)%8];
+wheelResult.classList.add('correctAnim'); 
+setTimeout(()=>wheelResult.classList.remove('correctAnim'),500); 
+spinning=false;
+},4000);
+});
+
+// Rate Yourself
+const rateSubmit=document.getElementById('rateSubmit'); const rateResult=document.getElementById('rateResult');
+rateSubmit.addEventListener('click',()=>{
+const total=[1,2,3,4].reduce((sum,i)=>sum+parseInt(document.getElementById('q'+i).value),0); 
+const perc=Math.round(total/40*100); 
+let msg="";
+if(perc>=90) msg=`🌟 Wow! ${herName}, you are absolutely perfect! ❤️`; 
+else if(perc>=70) msg=`💖 Amazing! ${herName}, you’re wonderful!`; 
+else if(perc>=50) msg=`😊 Sweet! ${herName}, you’re lovely!`; 
+else msg=`😄 Hey ${herName}, you’re awesome in your own way!`; 
+rateResult.textContent=msg; rateResult.classList.add('correctAnim'); 
+setTimeout(()=>rateResult.classList.remove('correctAnim'),500);
+});
+
+// Math Challenge
+const mathQuestion=document.getElementById('mathQuestion'); const mathAnswer=document.getElementById('mathAnswer'); const checkMath=document.getElementById('checkMath'); const mathResult=document.getElementById('mathResult'); let correctAnswer=0;
+function newQuestion(){const a=Math.floor(Math.random()*100)+1; const b=Math.floor(Math.random()*50)+1; const c=Math.floor(Math.random()*20)+1; const ops=['+','-','*','/']; 
+if(Math.random()<0.4){const op1=ops[Math.floor(Math.random()*ops.length)]; const op2=ops[Math.floor(Math.random()*ops.length)]; let val1=0; 
+switch(op1){case '+':val1=a+b; break; case '-':val1=a-b; break; case '*':val1=a*b; break; case '/':val1=Math.floor(a/b); break;} 
+switch(op2){case '+':correctAnswer=val1+c; break; case '-':correctAnswer=val1-c; break; case '*':correctAnswer=val1*c; break; case '/':correctAnswer=Math.floor(val1/c); break;} 
+mathQuestion.textContent=`(${a} ${op1} ${b}) ${op2} ${c} = ?`; }else{const op=ops[Math.floor(Math.random()*ops.length)]; switch(op){case '+': correctAnswer=a+b; mathQuestion.textContent=`${a} + ${b} = ?`; break; case '-': correctAnswer=a-b; mathQuestion.textContent=`${a} - ${b} = ?`; break; case '*': correctAnswer=a*b; mathQuestion.textContent=`${a} × ${b} = ?`; break; case '/': correctAnswer=Math.floor(a/b); mathQuestion.textContent=`${a} ÷ ${b} = ? (integer)`; break;}}}
+checkMath.addEventListener('click',()=>{if(parseInt(mathAnswer.value)===correctAnswer){ mathResult.textContent=`✅ Correct, ${herName}!`; mathResult.classList.add('correctAnim'); setTimeout(()=>mathResult.classList.remove('correctAnim'),500); } else {mathResult.textContent=`❌ Try Again, ${herName}!`; mathResult.classList.add('correctAnim'); setTimeout(()=>mathResult.classList.remove('correctAnim'),500);} mathAnswer.value=''; newQuestion();}); newQuestion();
+
+// Balloon Pop Frenzy
+const balloonArea=document.getElementById('balloonArea'); const balloonScore=document.getElementById('balloonScore'); let score=0;
+function createBalloon(){const balloon=document.createElement('div'); balloon.className='balloon'; balloon.style.background=['#f44336','#ffeb3b','#4caf50','#2196f3','#9c27b0'][Math.floor(Math.random()*5)]; balloon.style.left=Math.random()*(balloonArea.offsetWidth-50)+'px'; balloon.style.animationDuration=(4+Math.random()*3)+'s'; balloon.innerHTML='🎈'; balloonArea.appendChild(balloon);
+balloon.addEventListener('click',()=>{score++; balloonScore.textContent=score; balloon.classList.add('pop'); popSound.play(); setTimeout(()=>balloon.remove(),400); if(score>=15) alert(`🎉 Congrats ${herName}, you popped 15 balloons! 🎈`);}); 
+setTimeout(()=>{if(balloon.parentNode) balloon.remove();},7000);}
+setInterval(()=>{if(!balloonArea.classList.contains('hidden')) createBalloon();},800);
+
+// Reaction Challenge
+const reactionBox=document.getElementById('reactionBox'); const reactionResult=document.getElementById('reactionResult'); let startTime;
+function showBox(){reactionBox.style.background=['#f44336','#4caf50','#2196f3','#ffeb3b','#9c27b0'][Math.floor(Math.random()*5)]; reactionBox.style.display='block'; startTime=Date.now();}
+reactionBox.addEventListener('click',()=>{const time=(Date.now()-startTime)/1000; reactionResult.textContent=`⚡ Wow ${herName}! You reacted in ${time.toFixed(2)}s!`; reactionResult.classList.add('correctAnim'); clickSound.play(); setTimeout(()=>reactionResult.classList.remove('correctAnim'),500); reactionBox.style.display='none'; setTimeout(showBox,Math.random()*2000+1000);});
+setTimeout(showBox,1000);
+</script>
+</body>
+</html>
